@@ -1,4 +1,5 @@
 import pygame as pyg
+import numpy as np
 pyg.init()
 
 window_width = 600
@@ -8,6 +9,10 @@ pyg.display.set_caption("2048")
 clock = pyg.time.Clock()
 font = pyg.font.SysFont(None, 32)
 
+def new_block():
+    np.random.choice([2,4], p=[0.75, 0.25])
+    return
+    
 def fill(n):
     x = (200, 200, 200)
     return x
@@ -34,5 +39,7 @@ while running:
     for event in pyg.event.get():
         if event.type == pyg.QUIT:
             running = False
+        if event.type == pyg.KEYDOWN and event.key == pyg.K_r:
+            print('game restarted')
 
 pyg.quit()
