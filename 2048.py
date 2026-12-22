@@ -91,6 +91,47 @@ def up_shift_blocks():
                 block_value[final_row][colm] = value
                 contains_value[final_row][colm] = 1                    
     return
+
+
+def right_shift_blocks():
+    for row in range(4):
+        for colm in range(3, -1, -1):
+            if contains_value[row][colm] == 0:
+                continue
+            elif contains_value[row][colm] == 1:
+                final_colm = colm
+                value = block_value[row][colm]
+                block_value[row][colm] = 0
+                contains_value[row][colm] = 0
+                for i in range(colm, 4):
+                    if contains_value[row][i] == 0:
+                        final_colm = i
+                    elif contains_value[row][i] == 1:
+                        final_colm = i-1
+                        break
+                block_value[row][final_colm] = value
+                contains_value[row][final_colm] = 1
+    return
+
+def left_shift_blocks():
+    for row in range(4):
+        for colm in range(4):
+            if contains_value[row][colm] == 0:
+                continue
+            elif contains_value[row][colm] == 1:
+                final_colm = colm
+                value = block_value[row][colm]
+                block_value[row][colm] = 0
+                contains_value[row][colm] = 0
+                for i in range(colm-1, -1, -1):
+                    if contains_value[row][i] == 0:
+                        final_colm = i
+                    elif contains_value[row][i] == 1:
+                        final_colm = i+1
+                        break
+                block_value[row][final_colm] = value
+                contains_value[row][final_colm] = 1
+    return
    
 
 def lay_blocks():
@@ -131,11 +172,11 @@ while running:
         if key_id == 1:
             up_shift_blocks()
         elif key_id == 2:
-            print("shift right")
+            right_shift_blocks()
         elif key_id == 3:
             down_shift_blocks()
         elif key_id:
-            print("shift left")
+            left_shift_blocks()
     pyg.display.flip()
     clock.tick(60)
     for event in pyg.event.get():
