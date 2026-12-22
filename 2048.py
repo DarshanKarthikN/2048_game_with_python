@@ -7,10 +7,18 @@ window_length = 600
 screen = pyg.display.set_mode((window_width, window_length))
 pyg.display.set_caption("2048")
 clock = pyg.time.Clock()
-font = pyg.font.SysFont(None, 32)
+font = pyg.font.SysFont(None, 50)
 time_pressed = pyg.time.get_ticks()
 wait_time = 500
 
+block_value = [['4', 0, '2', 0],
+               [0, '4', 0, '2'],
+               ['2', 0, '4', 0],
+               ['2', 0, 0, '4']]
+contains_value = [[0, 0, 0, 0],
+                  [0, 0, 0, 0],
+                  [0, 0, 0, 0],
+                  [0, 0, 0, 0]]
 
 def check_pressed_key():
     key_pressed = None
@@ -33,18 +41,82 @@ def check_pressed_key():
     return key_pressed
     
 def fill(n):
-    x = (200, 200, 200)
+    white = np.array((255, 255, 255))
+    base_colour = np.array((170, 141, 111))
+    elevated_colour = np.array((40, 100, 200))
+    if n < 2048:
+        x = tuple((base_colour + ((white - base_colour)*n)//2048).tolist())
+    else:
+        x = tuple((elevated_colour + ((white - elevated_colour)*n)//131072).tolist())
     return x
+
+def down_shift_blocks():
+    global block_value, contains_value
+    for colm in range(4):
+        for row in range(3, -1, -1):
+            if contains_value[row][colm] == 0:
+                continue
+            elif contains_value[row][colm] == 1:
+                final_row = row
+                value = block_value[row][colm]
+                block_value[row][colm] = 0
+                contains_value[row][colm] = 0
+                for i in range(row, 4):
+                    if contains_value[i][colm] == 0:
+                        final_row = i
+                    elif contains_value[i][colm] == 1:
+                        final_row = i-1
+                        break
+                block_value[final_row][colm] = value
+                contains_value[final_row][colm] = 1
+    return
+
+def up_shift_blocks():
+    global block_value, contains_value
+    for colm in range(4):
+        for row in range(4):
+            if contains_value[row][colm] == 0:
+                continue
+            elif contains_value[row][colm] == 1:
+                final_row = row
+                value = block_value[row][colm]
+                block_value[row][colm] = 0
+                contains_value[row][colm] = 0
+                for i in range(row-1, -1, -1):
+                    if contains_value[i][colm] == 0:
+                        final_row = i
+                    elif contains_value[i][colm] == 1:
+                        final_row = i+1
+                        break
+                block_value[final_row][colm] = value
+                contains_value[final_row][colm] = 1                    
+    return
+   
 
 def lay_blocks():
     x_start = 70
     y_start = 95
-    for row in range(4):
-        for colm in range(4):
-            pyg.draw.rect(screen, fill(1), (x_start, y_start, 110, 110), border_radius = 10)
+    for colm in range(4):
+        for row in range(4):
+            pyg.draw.rect(screen, fill(2), (x_start, y_start, 110, 110), border_radius = 10)
             y_start += 120
         x_start += 120
         y_start = 95
+    return
+
+def put_value_to_screen():
+    global block_value, contains_value
+    x_start = 115
+    y_start = 135
+    for colm in range(4):
+        for row in range(4):
+            if block_value[row][colm] != 0:
+                contains_value[row][colm] = 1
+                value = font.render(block_value[row][colm], True, (0, 0, 0))
+                screen.blit(value, (x_start - (len(block_value[row][colm])-1)*10, y_start))
+            y_start += 120
+        x_start += 120
+        y_start = 135
     return
 
 running = True
@@ -53,9 +125,17 @@ while running:
     pyg.draw.rect(screen, (255, 255, 255), (5,5,150,40))
     pyg.draw.rect(screen, (255, 105, 180), (50,75,510,510), width = 10, border_radius = 36)
     lay_blocks()
+    put_value_to_screen()
     key_id = check_pressed_key()
     if key_id != None:
-        print(key_id)
+        if key_id == 1:
+            up_shift_blocks()
+        elif key_id == 2:
+            print("shift right")
+        elif key_id == 3:
+            down_shift_blocks()
+        elif key_id:
+            print("shift left")
     pyg.display.flip()
     clock.tick(60)
     for event in pyg.event.get():
