@@ -19,6 +19,10 @@ contains_value = [[0, 0, 0, 0],
                   [0, 0, 0, 0],
                   [0, 0, 0, 0],
                   [0, 0, 0, 0]]
+modified_value = [[0, 0, 0, 0],
+                  [0, 0, 0, 0],
+                  [0, 0, 0, 0],
+                  [0, 0, 0, 0]]
 
 def check_pressed_key():
     key_pressed = None
@@ -39,7 +43,19 @@ def check_pressed_key():
             key_pressed = 2
             time_pressed = pyg.time.get_ticks()
     return key_pressed
-    
+
+def move_the_blocks(key_id):
+    if key_id != None:
+        if key_id == 1:
+            up_shift_blocks()
+        elif key_id == 2:
+            right_shift_blocks()
+        elif key_id == 3:
+            down_shift_blocks()
+        elif key_id:
+            left_shift_blocks()
+    return
+   
 def fill(n):
     white = np.array((255, 255, 255))
     base_colour = np.array((170, 141, 111))
@@ -51,7 +67,7 @@ def fill(n):
     return x
 
 def down_shift_blocks():
-    global block_value, contains_value
+    global block_value, contains_value, modified_value
     for colm in range(4):
         for row in range(3, -1, -1):
             if contains_value[row][colm] == 0:
@@ -65,14 +81,24 @@ def down_shift_blocks():
                     if contains_value[i][colm] == 0:
                         final_row = i
                     elif contains_value[i][colm] == 1:
-                        final_row = i-1
-                        break
+                        if block_value[i][colm] == value and modified_value[i][colm] != 1:
+                            final_row = i
+                            value = str(int(value)*2)
+                            modified_value[final_row][colm] = 1
+                            break
+                        else:
+                            final_row = i-1
+                            break
                 block_value[final_row][colm] = value
                 contains_value[final_row][colm] = 1
+    modified_value = [[0, 0, 0, 0],
+                     [0, 0, 0, 0],
+                     [0, 0, 0, 0],
+                     [0, 0, 0, 0]]
     return
 
 def up_shift_blocks():
-    global block_value, contains_value
+    global block_value, contains_value, modified_value
     for colm in range(4):
         for row in range(4):
             if contains_value[row][colm] == 0:
@@ -86,14 +112,25 @@ def up_shift_blocks():
                     if contains_value[i][colm] == 0:
                         final_row = i
                     elif contains_value[i][colm] == 1:
-                        final_row = i+1
-                        break
+                        if block_value[i][colm] == value and modified_value[i][colm] != 1:
+                            final_row = i
+                            value = str(int(value)*2)
+                            modified_value[final_row][colm] = 1
+                            break
+                        else:
+                            final_row = i+1
+                            break
                 block_value[final_row][colm] = value
-                contains_value[final_row][colm] = 1                    
+                contains_value[final_row][colm] = 1
+    modified_value = [[0, 0, 0, 0],
+                     [0, 0, 0, 0],
+                     [0, 0, 0, 0],
+                     [0, 0, 0, 0]]                 
     return
 
 
 def right_shift_blocks():
+    global block_value, contains_value, modified_value
     for row in range(4):
         for colm in range(3, -1, -1):
             if contains_value[row][colm] == 0:
@@ -107,13 +144,24 @@ def right_shift_blocks():
                     if contains_value[row][i] == 0:
                         final_colm = i
                     elif contains_value[row][i] == 1:
-                        final_colm = i-1
-                        break
+                        if block_value[row][i] == value and modified_value[row][i] != 1:
+                            final_colm = i
+                            value = str(int(value)*2)
+                            modified_value[row][final_colm] = 1
+                            break
+                        else:
+                            final_colm = i-1
+                            break
                 block_value[row][final_colm] = value
                 contains_value[row][final_colm] = 1
+    modified_value = [[0, 0, 0, 0],
+                     [0, 0, 0, 0],
+                     [0, 0, 0, 0],
+                     [0, 0, 0, 0]] 
     return
 
 def left_shift_blocks():
+    global block_value, contains_value, modified_value
     for row in range(4):
         for colm in range(4):
             if contains_value[row][colm] == 0:
@@ -127,10 +175,20 @@ def left_shift_blocks():
                     if contains_value[row][i] == 0:
                         final_colm = i
                     elif contains_value[row][i] == 1:
-                        final_colm = i+1
-                        break
+                        if block_value[row][i] == value and modified_value[row][i] != 1:
+                            final_colm = i
+                            value = str(int(value)*2)
+                            modified_value[row][final_colm] = 1
+                            break
+                        else:
+                            final_colm = i+1
+                            break
                 block_value[row][final_colm] = value
                 contains_value[row][final_colm] = 1
+    modified_value = [[0, 0, 0, 0],
+                     [0, 0, 0, 0],
+                     [0, 0, 0, 0],
+                     [0, 0, 0, 0]] 
     return
    
 
@@ -168,15 +226,7 @@ while running:
     lay_blocks()
     put_value_to_screen()
     key_id = check_pressed_key()
-    if key_id != None:
-        if key_id == 1:
-            up_shift_blocks()
-        elif key_id == 2:
-            right_shift_blocks()
-        elif key_id == 3:
-            down_shift_blocks()
-        elif key_id:
-            left_shift_blocks()
+    move_the_blocks(key_id)
     pyg.display.flip()
     clock.tick(60)
     for event in pyg.event.get():
