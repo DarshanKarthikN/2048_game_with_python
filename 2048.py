@@ -7,10 +7,13 @@ window_length = 600
 screen = pyg.display.set_mode((window_width, window_length))
 pyg.display.set_caption("2048")
 clock = pyg.time.Clock()
-font = pyg.font.SysFont(None, 50)
+font_values = pyg.font.SysFont(None, 50)
+font_score = pyg.font.SysFont(None, 32)
 time_pressed = pyg.time.get_ticks()
 wait_time = 500
 
+
+score = 0
 block_value = [['4', 0, '2', 0],
                [0, '4', 0, '2'],
                ['2', 0, '4', 0],
@@ -60,6 +63,8 @@ def fill(n):
     white = np.array((255, 255, 255))
     base_colour = np.array((170, 141, 111))
     elevated_colour = np.array((40, 100, 200))
+    if n == 0:
+        return (55, 55, 55)
     if n < 2048:
         x = tuple((base_colour + ((white - base_colour)*n)//2048).tolist())
     else:
@@ -67,7 +72,7 @@ def fill(n):
     return x
 
 def down_shift_blocks():
-    global block_value, contains_value, modified_value
+    global block_value, contains_value, modified_value, score
     for colm in range(4):
         for row in range(3, -1, -1):
             if contains_value[row][colm] == 0:
@@ -84,6 +89,7 @@ def down_shift_blocks():
                         if block_value[i][colm] == value and modified_value[i][colm] != 1:
                             final_row = i
                             value = str(int(value)*2)
+                            score += int(value)
                             modified_value[final_row][colm] = 1
                             break
                         else:
@@ -98,7 +104,7 @@ def down_shift_blocks():
     return
 
 def up_shift_blocks():
-    global block_value, contains_value, modified_value
+    global block_value, contains_value, modified_value, score
     for colm in range(4):
         for row in range(4):
             if contains_value[row][colm] == 0:
@@ -115,6 +121,7 @@ def up_shift_blocks():
                         if block_value[i][colm] == value and modified_value[i][colm] != 1:
                             final_row = i
                             value = str(int(value)*2)
+                            score += int(value)
                             modified_value[final_row][colm] = 1
                             break
                         else:
@@ -130,7 +137,7 @@ def up_shift_blocks():
 
 
 def right_shift_blocks():
-    global block_value, contains_value, modified_value
+    global block_value, contains_value, modified_value, score
     for row in range(4):
         for colm in range(3, -1, -1):
             if contains_value[row][colm] == 0:
@@ -147,6 +154,7 @@ def right_shift_blocks():
                         if block_value[row][i] == value and modified_value[row][i] != 1:
                             final_colm = i
                             value = str(int(value)*2)
+                            score += int(value)
                             modified_value[row][final_colm] = 1
                             break
                         else:
@@ -161,7 +169,7 @@ def right_shift_blocks():
     return
 
 def left_shift_blocks():
-    global block_value, contains_value, modified_value
+    global block_value, contains_value, modified_value, score
     for row in range(4):
         for colm in range(4):
             if contains_value[row][colm] == 0:
@@ -178,6 +186,7 @@ def left_shift_blocks():
                         if block_value[row][i] == value and modified_value[row][i] != 1:
                             final_colm = i
                             value = str(int(value)*2)
+                            score += int(value)
                             modified_value[row][final_colm] = 1
                             break
                         else:
@@ -193,11 +202,12 @@ def left_shift_blocks():
    
 
 def lay_blocks():
+    global block_value
     x_start = 70
     y_start = 95
-    for colm in range(4):
-        for row in range(4):
-            pyg.draw.rect(screen, fill(2), (x_start, y_start, 110, 110), border_radius = 10)
+    for row in range(4):
+        for colm in range(4):
+            pyg.draw.rect(screen, fill(int(block_value[colm][row])), (x_start, y_start, 110, 110), border_radius = 10)
             y_start += 120
         x_start += 120
         y_start = 95
@@ -211,7 +221,7 @@ def put_value_to_screen():
         for row in range(4):
             if block_value[row][colm] != 0:
                 contains_value[row][colm] = 1
-                value = font.render(block_value[row][colm], True, (0, 0, 0))
+                value = font_values.render(block_value[row][colm], True, (0, 0, 0))
                 screen.blit(value, (x_start - (len(block_value[row][colm])-1)*10, y_start))
             y_start += 120
         x_start += 120
@@ -221,8 +231,11 @@ def put_value_to_screen():
 running = True
 while running:
     screen.fill((0, 0, 0))
-    pyg.draw.rect(screen, (255, 255, 255), (5,5,150,40))
+    pyg.draw.rect(screen, (255, 255, 255), (5,5,200,40))
     pyg.draw.rect(screen, (255, 105, 180), (50,75,510,510), width = 10, border_radius = 36)
+    score_text = f"Score : {score}"
+    scorecard = font_score.render(score_text, True, (0, 0, 0))
+    screen.blit(scorecard, (7,15))
     lay_blocks()
     put_value_to_screen()
     key_id = check_pressed_key()
