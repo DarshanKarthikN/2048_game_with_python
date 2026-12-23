@@ -14,10 +14,11 @@ wait_time = 500
 
 
 score = 0
-block_value = [['4', 0, '2', 0],
-               [0, '4', 0, '2'],
-               ['2', 0, '4', 0],
-               ['2', 0, 0, '4']]
+IsGameOver = False
+block_value = [[0, "2", 0, 0],
+            [0, 0, 0, 0],
+            [0, 0, 0, 0],
+            [0, 0, 0, 0]]
 contains_value = [[0, 0, 0, 0],
                   [0, 0, 0, 0],
                   [0, 0, 0, 0],
@@ -31,7 +32,6 @@ def check_pressed_key():
     key_pressed = None
     global wait_time, time_pressed
     x = pyg.key.get_pressed()
-    # np.random.choice([2,4], p=[0.75, 0.25])
     if pyg.time.get_ticks() - time_pressed >= wait_time:
         if x[pyg.K_DOWN]:
             key_pressed = 3
@@ -46,30 +46,6 @@ def check_pressed_key():
             key_pressed = 2
             time_pressed = pyg.time.get_ticks()
     return key_pressed
-
-def move_the_blocks(key_id):
-    if key_id != None:
-        if key_id == 1:
-            up_shift_blocks()
-        elif key_id == 2:
-            right_shift_blocks()
-        elif key_id == 3:
-            down_shift_blocks()
-        elif key_id:
-            left_shift_blocks()
-    return
-   
-def fill(n):
-    white = np.array((255, 255, 255))
-    base_colour = np.array((170, 141, 111))
-    elevated_colour = np.array((40, 100, 200))
-    if n == 0:
-        return (55, 55, 55)
-    if n < 2048:
-        x = tuple((base_colour + ((white - base_colour)*n)//2048).tolist())
-    else:
-        x = tuple((elevated_colour + ((white - elevated_colour)*n)//131072).tolist())
-    return x
 
 def down_shift_blocks():
     global block_value, contains_value, modified_value, score
@@ -199,18 +175,65 @@ def left_shift_blocks():
                      [0, 0, 0, 0],
                      [0, 0, 0, 0]] 
     return
-   
+
+def fill(n):
+    white = np.array((255, 255, 255))
+    base_colour = np.array((170, 141, 111))
+    elevated_colour = np.array((40, 100, 200))
+    if n == 0:
+        return (55, 55, 55)
+    if n < 2048:
+        x = tuple((base_colour + ((white - base_colour)*n)//2048).tolist())
+    else:
+        x = tuple((elevated_colour + ((white - elevated_colour)*n)//131072).tolist())
+    return x
 
 def lay_blocks():
     global block_value
     x_start = 70
     y_start = 95
-    for row in range(4):
-        for colm in range(4):
-            pyg.draw.rect(screen, fill(int(block_value[colm][row])), (x_start, y_start, 110, 110), border_radius = 10)
+    for colm in range(4):
+        for row in range(4):
+            pyg.draw.rect(screen, fill(int(block_value[row][colm])), (x_start, y_start, 110, 110), border_radius = 10)
             y_start += 120
         x_start += 120
         y_start = 95
+    return
+
+def add_blocks():
+    global contains_value, block_value, IsGameOver
+    value = np.random.choice([2,4], p=[0.75, 0.25])
+    used_spots = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]
+    final_colm = None
+    final_row = None
+    for row in range(4):
+        for colm in range(4):
+            if contains_value[row][colm] == 0:
+                final_row = row
+                final_colm = colm
+                break
+            if contains_value[row][colm] == 1:
+                used_spots[row][colm] = 1
+    if final_row == None and final_colm == None and used_spots == [[1,1,1,1],[1,1,1,1],[1,1,1,1],[1,1,1,1]]:
+        IsGameOver = True
+        return
+    contains_value[final_row][final_colm] = 1
+    block_value[final_row][final_colm] = str(value)
+    return
+
+def move_the_blocks(key_id):
+    global IsGameOver
+    if key_id != None:
+        if key_id == 1:
+            up_shift_blocks()
+        elif key_id == 2:
+            right_shift_blocks()
+        elif key_id == 3:
+            down_shift_blocks()
+        elif key_id == 4:
+            left_shift_blocks()
+        if not IsGameOver:
+            add_blocks()
     return
 
 def put_value_to_screen():
