@@ -14,17 +14,12 @@ wait_time = 500
 
 
 score = 0
-IsGameOver = False
 # block_value = [['2', '4', '8', '16'], ['32', '64', '128', '256'], ['512', '1024', '2048', '4096'], ['4096', '16384', '32768', '65536']]
-block_value = [[0, "2", 0, 0],
+block_value = [[0, 0, 0, 0],
               [0, 0, 0, 0],
-              [0, 0, 0, 0],
+              [0, '4', 0, 0],
               [0, 0, 0, 0]]
 contains_value = [[0, 0, 0, 0],
-                  [0, 0, 0, 0],
-                  [0, 0, 0, 0],
-                  [0, 0, 0, 0]]
-modified_value = [[0, 0, 0, 0],
                   [0, 0, 0, 0],
                   [0, 0, 0, 0],
                   [0, 0, 0, 0]]
@@ -48,7 +43,7 @@ def check_pressed_key():
             time_pressed = pyg.time.get_ticks()
     return key_pressed
 
-def down_shift_blocks():
+def down_shift_blocks(count):
     global block_value, contains_value, modified_value, score
     for colm in range(4):
         for row in range(3, -1, -1):
@@ -62,25 +57,24 @@ def down_shift_blocks():
                 for i in range(row, 4):
                     if contains_value[i][colm] == 0:
                         final_row = i
+                        if final_row != row:
+                            count +=1
                     elif contains_value[i][colm] == 1:
                         if block_value[i][colm] == value and modified_value[i][colm] != 1:
                             final_row = i
                             value = str(int(value)*2)
                             score += int(value)
                             modified_value[final_row][colm] = 1
+                            count += 1
                             break
                         else:
                             final_row = i-1
                             break
                 block_value[final_row][colm] = value
                 contains_value[final_row][colm] = 1
-    modified_value = [[0, 0, 0, 0],
-                     [0, 0, 0, 0],
-                     [0, 0, 0, 0],
-                     [0, 0, 0, 0]]
-    return
+    return count
 
-def up_shift_blocks():
+def up_shift_blocks(count):
     global block_value, contains_value, modified_value, score
     for colm in range(4):
         for row in range(4):
@@ -94,26 +88,25 @@ def up_shift_blocks():
                 for i in range(row-1, -1, -1):
                     if contains_value[i][colm] == 0:
                         final_row = i
+                        if final_row != row:
+                            count += 1
                     elif contains_value[i][colm] == 1:
                         if block_value[i][colm] == value and modified_value[i][colm] != 1:
                             final_row = i
                             value = str(int(value)*2)
                             score += int(value)
                             modified_value[final_row][colm] = 1
+                            count += 1
                             break
                         else:
                             final_row = i+1
                             break
                 block_value[final_row][colm] = value
-                contains_value[final_row][colm] = 1
-    modified_value = [[0, 0, 0, 0],
-                     [0, 0, 0, 0],
-                     [0, 0, 0, 0],
-                     [0, 0, 0, 0]]                 
-    return
+                contains_value[final_row][colm] = 1          
+    return count
 
 
-def right_shift_blocks():
+def right_shift_blocks(count):
     global block_value, contains_value, modified_value, score
     for row in range(4):
         for colm in range(3, -1, -1):
@@ -127,25 +120,24 @@ def right_shift_blocks():
                 for i in range(colm, 4):
                     if contains_value[row][i] == 0:
                         final_colm = i
+                        if final_colm != colm:
+                            count += 1
                     elif contains_value[row][i] == 1:
                         if block_value[row][i] == value and modified_value[row][i] != 1:
                             final_colm = i
                             value = str(int(value)*2)
                             score += int(value)
                             modified_value[row][final_colm] = 1
+                            count += 1
                             break
                         else:
                             final_colm = i-1
                             break
                 block_value[row][final_colm] = value
                 contains_value[row][final_colm] = 1
-    modified_value = [[0, 0, 0, 0],
-                     [0, 0, 0, 0],
-                     [0, 0, 0, 0],
-                     [0, 0, 0, 0]] 
-    return
+    return count
 
-def left_shift_blocks():
+def left_shift_blocks(count):
     global block_value, contains_value, modified_value, score
     for row in range(4):
         for colm in range(4):
@@ -159,23 +151,22 @@ def left_shift_blocks():
                 for i in range(colm-1, -1, -1):
                     if contains_value[row][i] == 0:
                         final_colm = i
+                        if final_colm != colm:
+                            count += 1
                     elif contains_value[row][i] == 1:
                         if block_value[row][i] == value and modified_value[row][i] != 1:
                             final_colm = i
                             value = str(int(value)*2)
                             score += int(value)
                             modified_value[row][final_colm] = 1
+                            count += 1 
                             break
                         else:
                             final_colm = i+1
                             break
                 block_value[row][final_colm] = value
                 contains_value[row][final_colm] = 1
-    modified_value = [[0, 0, 0, 0],
-                     [0, 0, 0, 0],
-                     [0, 0, 0, 0],
-                     [0, 0, 0, 0]] 
-    return
+    return count
 
 def fill(n):
     block_colors = {2:(238, 228, 218),4:(237, 224, 200),8:(242, 177, 121),16:(245, 149, 99),32:(246, 124, 95),64:(246, 94, 59),128:(237, 207, 114),256:(237, 204, 97),512:(237, 200, 80),1024:(237, 197, 63),2048:(237, 194, 46)}
@@ -223,17 +214,17 @@ def add_blocks(key_id):
     return
 
 def move_the_blocks(key_id):
-    global IsGameOver
+    count = 0
     if key_id != None:
         if key_id == 1:
-            up_shift_blocks()
+            count = up_shift_blocks(count)
         elif key_id == 2:
-            right_shift_blocks()
+            count = right_shift_blocks(count)
         elif key_id == 3:
-            down_shift_blocks()
+            count = down_shift_blocks(count)
         elif key_id == 4:
-            left_shift_blocks()
-        if not IsGameOver:
+            count = left_shift_blocks(count)
+        if count != 0:
             add_blocks(key_id)
     return
 
@@ -260,6 +251,7 @@ while running:
     score_text = f"Score : {score}"
     scorecard = font_score.render(score_text, True, (0, 0, 0))
     screen.blit(scorecard, (7,15))
+    modified_value = [[0, 0, 0, 0], [0 ,0 ,0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]
     lay_blocks()
     put_value_to_screen()
     key_id = check_pressed_key()
