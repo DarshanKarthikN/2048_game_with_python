@@ -262,6 +262,14 @@ while running:
         if event.type == pyg.QUIT:
             running = False
         if event.type == pyg.KEYDOWN and event.key == pyg.K_r:
-            print('game restarted')
+            block_value = [[0, 0, 0, 0],
+                          [0, 0, 0, 0],
+                          [0, '4', 0, 0],
+                          [0, 0, 0, 0]]
+            contains_value = [[0, 0, 0, 0],
+                             [0, 0, 0, 0],
+                             [0, 0, 0, 0],
+                             [0, 0, 0, 0]]
+            score = 0
 
 pyg.quit()
