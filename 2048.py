@@ -15,10 +15,11 @@ wait_time = 500
 
 score = 0
 IsGameOver = False
+# block_value = [['2', '4', '8', '16'], ['32', '64', '128', '256'], ['512', '1024', '2048', '4096'], ['4096', '16384', '32768', '65536']]
 block_value = [[0, "2", 0, 0],
-            [0, 0, 0, 0],
-            [0, 0, 0, 0],
-            [0, 0, 0, 0]]
+              [0, 0, 0, 0],
+              [0, 0, 0, 0],
+              [0, 0, 0, 0]]
 contains_value = [[0, 0, 0, 0],
                   [0, 0, 0, 0],
                   [0, 0, 0, 0],
@@ -177,13 +178,14 @@ def left_shift_blocks():
     return
 
 def fill(n):
+    block_colors = {2:(238, 228, 218),4:(237, 224, 200),8:(242, 177, 121),16:(245, 149, 99),32:(246, 124, 95),64:(246, 94, 59),128:(237, 207, 114),256:(237, 204, 97),512:(237, 200, 80),1024:(237, 197, 63),2048:(237, 194, 46)}
     white = np.array((255, 255, 255))
     base_colour = np.array((170, 141, 111))
     elevated_colour = np.array((40, 100, 200))
     if n == 0:
         return (55, 55, 55)
-    if n < 2048:
-        x = tuple((base_colour + ((white - base_colour)*n)//2048).tolist())
+    if n <= 2048:
+        x = block_colors[n]
     else:
         x = tuple((elevated_colour + ((white - elevated_colour)*n)//131072).tolist())
     return x
@@ -200,25 +202,24 @@ def lay_blocks():
         y_start = 95
     return
 
-def add_blocks():
-    global contains_value, block_value, IsGameOver
-    value = np.random.choice([2,4], p=[0.75, 0.25])
-    used_spots = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]
-    final_colm = None
-    final_row = None
+def add_blocks(key_id):
+    global contains_value, block_value
+    occupied = contains_value
+    value = np.random.choice([2, 4], p = [0.75, 0.25])
+    list_free_space = []
     for row in range(4):
         for colm in range(4):
-            if contains_value[row][colm] == 0:
-                final_row = row
-                final_colm = colm
-                break
-            if contains_value[row][colm] == 1:
-                used_spots[row][colm] = 1
-    if final_row == None and final_colm == None and used_spots == [[1,1,1,1],[1,1,1,1],[1,1,1,1],[1,1,1,1]]:
-        IsGameOver = True
-        return
-    contains_value[final_row][final_colm] = 1
-    block_value[final_row][final_colm] = str(value)
+            if occupied[row][colm] == 0:
+                list_free_space.append([row, colm])
+    no_of_free_space = len(list_free_space)
+    if no_of_free_space == 0:
+        #check if game can continue or not
+        return 
+    else:
+        place_value = np.random.randint(0, no_of_free_space)
+        coordinates = (list_free_space[place_value][0], list_free_space[place_value][1])
+    contains_value[coordinates[0]][coordinates[1]] = 1
+    block_value[coordinates[0]][coordinates[1]] = str(value)
     return
 
 def move_the_blocks(key_id):
@@ -233,7 +234,7 @@ def move_the_blocks(key_id):
         elif key_id == 4:
             left_shift_blocks()
         if not IsGameOver:
-            add_blocks()
+            add_blocks(key_id)
     return
 
 def put_value_to_screen():
