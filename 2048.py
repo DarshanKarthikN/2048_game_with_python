@@ -14,6 +14,8 @@ wait_time = 500
 
 
 score = 0
+game_over = False
+
 # block_value = [['2', '4', '8', '16'], ['32', '64', '128', '256'], ['512', '1024', '2048', '4096'], ['4096', '16384', '32768', '65536']]
 block_value = [[0, 0, 0, 0],
               [0, 0, 0, 0],
@@ -243,6 +245,23 @@ def put_value_to_screen():
         y_start = 135
     return
 
+def check_game_status():
+    global block_value, contains_value
+    for row in range(4):
+        for colm in range(4):
+            if contains_value[row][colm] == 0:
+                return False
+            value = block_value[row][colm]
+            if row-1 >= 0 and block_value[row-1][colm] == value:
+                return False
+            elif row+1 <= 3 and block_value[row+1][colm] == value:
+                return False
+            elif  colm-1 >= 0 and block_value[row][colm-1] == value:
+                return False
+            elif colm+1 <= 3 and block_value[row][colm+1] == value:
+                return False
+    return True
+
 running = True
 while running:
     screen.fill((0, 0, 0))
@@ -254,8 +273,14 @@ while running:
     modified_value = [[0, 0, 0, 0], [0 ,0 ,0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]
     lay_blocks()
     put_value_to_screen()
-    key_id = check_pressed_key()
-    move_the_blocks(key_id)
+    game_over = check_game_status()
+    if not game_over:
+        key_id = check_pressed_key()
+        move_the_blocks(key_id)
+    else:
+        status_text = "GAME OVER - R to restart"
+        statuscard = font_score.render(status_text, True, (255, 255, 255))
+        screen.blit(statuscard, (270, 15))
     pyg.display.flip()
     clock.tick(60)
     for event in pyg.event.get():
